@@ -48,6 +48,19 @@ describe('appliesToDate', () => {
     it('returns false on a different day of month', () => {
       expect(appliesToDate(tmpl({ recurrence: 'monthly', startDate: '2024-01-15' }), '2024-03-16')).toBe(false)
     })
+
+    it('falls back to the last day of a shorter month when the start day does not exist', () => {
+      const template = tmpl({ recurrence: 'monthly', startDate: '2025-01-31' })
+      expect(appliesToDate(template, '2025-02-28')).toBe(true)
+      expect(appliesToDate(template, '2025-04-30')).toBe(true)
+      expect(appliesToDate(template, '2025-03-31')).toBe(true)
+    })
+
+    it('does not also fire on the last day of a month that has the start day', () => {
+      const template = tmpl({ recurrence: 'monthly', startDate: '2025-01-31' })
+      expect(appliesToDate(template, '2025-03-30')).toBe(false)
+      expect(appliesToDate(template, '2025-02-27')).toBe(false)
+    })
   })
 
   describe('yearly', () => {
@@ -57,6 +70,13 @@ describe('appliesToDate', () => {
 
     it('returns false on a different date', () => {
       expect(appliesToDate(tmpl({ recurrence: 'yearly', startDate: '2024-03-15' }), '2025-03-16')).toBe(false)
+    })
+
+    it('falls back to Feb 28 in non-leap years for a Feb 29 start', () => {
+      const template = tmpl({ recurrence: 'yearly', startDate: '2024-02-29' })
+      expect(appliesToDate(template, '2025-02-28')).toBe(true)
+      expect(appliesToDate(template, '2028-02-29')).toBe(true)
+      expect(appliesToDate(template, '2028-02-28')).toBe(false)
     })
   })
 

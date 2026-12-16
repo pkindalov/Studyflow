@@ -3,6 +3,14 @@ import { generateId } from "../../../shared/utils/id";
 
 const STORAGE_KEY = "studyflow_recurring";
 
+const getDaysInMonth = function(date) {
+  return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+}
+
+const isStartDayOfMonth = function(date, start) {
+  return date.getDate() === Math.min(start.getDate(), getDaysInMonth(date));
+}
+
 export const appliesToDate = function(template, dateKey) {
   if (dateKey < template.startDate) return false;
   if (template.endDate && dateKey > template.endDate) return false;
@@ -13,8 +21,8 @@ export const appliesToDate = function(template, dateKey) {
   switch (template.recurrence) {
     case "daily":   return true;
     case "weekly":  return date.getDay() === start.getDay();
-    case "monthly": return date.getDate() === start.getDate();
-    case "yearly":  return date.getMonth() === start.getMonth() && date.getDate() === start.getDate();
+    case "monthly": return isStartDayOfMonth(date, start);
+    case "yearly":  return date.getMonth() === start.getMonth() && isStartDayOfMonth(date, start);
     default:        return false;
   }
 }
