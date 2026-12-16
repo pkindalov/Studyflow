@@ -8,6 +8,7 @@
     "build": "vite build",
     "test": "vitest",
     "lint": "eslint .",
+    "check": "npm run lint && vitest run",
     "preview": "vite preview"
   },
   "dependencies": {
