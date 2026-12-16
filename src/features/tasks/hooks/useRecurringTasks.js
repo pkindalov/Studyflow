@@ -3,8 +3,6 @@ import { generateId } from "../../../shared/utils/id";
 
 const STORAGE_KEY = "studyflow_recurring";
 
-const LAST_DAY_IN_EVERY_MONTH = 28;
-
 const isStartDayOfMonth = function(date, start) {
   const daysInMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
   return date.getDate() === Math.min(start.getDate(), daysInMonth);
@@ -44,9 +42,6 @@ export const recurrenceLabel = function(template) {
     case "yearly":  label = `Yearly on ${start.toLocaleDateString("en-US", { month: "long", day: "numeric" })}`; break;
     default:        label = "";
   }
-  const isMonthly = template.recurrence === "monthly";
-  const mayShiftToLastDay = isMonthly && start.getDate() > LAST_DAY_IN_EVERY_MONTH;
-  if (mayShiftToLastDay) label += " (or last day of shorter months)";
   if (template.endDate) label += ` · ends ${template.endDate}`;
   return label;
 }
