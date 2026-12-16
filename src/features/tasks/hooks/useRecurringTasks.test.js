@@ -117,6 +117,10 @@ describe('recurrenceLabel', () => {
     expect(recurrenceLabel(tmpl({ recurrence: 'monthly', startDate: '2024-01-03' }))).toBe('Monthly on the 3rd')
   })
 
+  it('monthly on day 29-31 mentions the last-day fallback', () => {
+    expect(recurrenceLabel(tmpl({ recurrence: 'monthly', startDate: '2024-01-31' }))).toBe('Monthly on the 31st (or last day of shorter months)')
+  })
+
   it('monthly returns ordinal day — 11th (th override)', () => {
     expect(recurrenceLabel(tmpl({ recurrence: 'monthly', startDate: '2024-01-11' }))).toBe('Monthly on the 11th')
   })
