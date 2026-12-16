@@ -24,28 +24,6 @@ export const appliesToDate = function(template, dateKey) {
   }
 }
 
-const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-
-const ordinal = function(n) {
-  const s = ["th", "st", "nd", "rd"];
-  const v = n % 100;
-  return s[(v - 20) % 10] || s[v] || s[0];
-}
-
-export const recurrenceLabel = function(template) {
-  const start = new Date(template.startDate + "T12:00:00");
-  let label = "";
-  switch (template.recurrence) {
-    case "daily":   label = "Every day"; break;
-    case "weekly":  label = `Every ${DAY_NAMES[start.getDay()]}`; break;
-    case "monthly": label = `Monthly on the ${start.getDate()}${ordinal(start.getDate())}`; break;
-    case "yearly":  label = `Yearly on ${start.toLocaleDateString("en-US", { month: "long", day: "numeric" })}`; break;
-    default:        label = "";
-  }
-  if (template.endDate) label += ` · ends ${template.endDate}`;
-  return label;
-}
-
 export const useRecurringTasks = function() {
   const [recurringTasks, setRecurringTasks] = useState(() => {
     try {
