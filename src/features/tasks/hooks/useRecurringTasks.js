@@ -3,6 +3,11 @@ import { generateId } from "../../../shared/utils/id";
 
 const STORAGE_KEY = "studyflow_recurring";
 
+const isStartDayOfMonth = function(date, start) {
+  const daysInMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+  return date.getDate() === Math.min(start.getDate(), daysInMonth);
+}
+
 export const appliesToDate = function(template, dateKey) {
   if (dateKey < template.startDate) return false;
   if (template.endDate && dateKey > template.endDate) return false;
@@ -13,32 +18,10 @@ export const appliesToDate = function(template, dateKey) {
   switch (template.recurrence) {
     case "daily":   return true;
     case "weekly":  return date.getDay() === start.getDay();
-    case "monthly": return date.getDate() === start.getDate();
-    case "yearly":  return date.getMonth() === start.getMonth() && date.getDate() === start.getDate();
+    case "monthly": return isStartDayOfMonth(date, start);
+    case "yearly":  return date.getMonth() === start.getMonth() && isStartDayOfMonth(date, start);
     default:        return false;
   }
-}
-
-const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-
-const ordinal = function(n) {
-  const s = ["th", "st", "nd", "rd"];
-  const v = n % 100;
-  return s[(v - 20) % 10] || s[v] || s[0];
-}
-
-export const recurrenceLabel = function(template) {
-  const start = new Date(template.startDate + "T12:00:00");
-  let label = "";
-  switch (template.recurrence) {
-    case "daily":   label = "Every day"; break;
-    case "weekly":  label = `Every ${DAY_NAMES[start.getDay()]}`; break;
-    case "monthly": label = `Monthly on the ${start.getDate()}${ordinal(start.getDate())}`; break;
-    case "yearly":  label = `Yearly on ${start.toLocaleDateString("en-US", { month: "long", day: "numeric" })}`; break;
-    default:        label = "";
-  }
-  if (template.endDate) label += ` · ends ${template.endDate}`;
-  return label;
 }
 
 export const useRecurringTasks = function() {
